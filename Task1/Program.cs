@@ -18,7 +18,7 @@ namespace Task1
             cart[(decimal)1000.0] = 5;
 
             //Вычисление стоимости старым методом
-            Console.WriteLine("Вычисление стоимости корзины методом до рефакторинга:");
+            Console.WriteLine("Вычисление стоимости корзины до рефакторинга:");
             new ShoppingCartService().CalculateTotalPriceWithQuantities("Regular", cart);
 
             //Вычисление стоимости новым методом
