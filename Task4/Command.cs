@@ -30,6 +30,7 @@ namespace Task4
 
             var maxLength = 0d;
             var minLength = double.MaxValue;
+            double? sumLenght = 0d;
 
             ElementId maxLengthWallId = null;
             ElementId minLengthWallId = null;
@@ -38,8 +39,7 @@ namespace Task4
             {
                 double? length = GetWallLength(wall);
 
-                //Поиск большего
-                if (!length.HasValue) continue; // Пропускаем стену, если не удалось получить длину
+                if (!length.HasValue) continue;
 
                 if (length.Value > maxLength)
                 {
@@ -52,7 +52,10 @@ namespace Task4
                     minLength = length.Value;
                     minLengthWallId = wall.Id;
                 }
+
+                sumLenght += length;
             }
+
 
             using (var transaction = new Transaction(doc, "Запись параметров в стены"))
             {
@@ -68,9 +71,12 @@ namespace Task4
             }
             double maxLengthMm = UnitUtils.ConvertFromInternalUnits(maxLength, DisplayUnitType.DUT_MILLIMETERS);
             double minLengthMm = UnitUtils.ConvertFromInternalUnits(minLength, DisplayUnitType.DUT_MILLIMETERS);
+            double averageLengthMm = UnitUtils.ConvertFromInternalUnits((double)sumLenght / walls.Count, DisplayUnitType.DUT_MILLIMETERS);
+
 
             TaskDialog.Show("Стены определены",
                 $"Всего стен в модели:{walls.Count}\n" +
+                $"Средняя длина стен в модели:{averageLengthMm} мм\n"+
                 $"Стена {maxLengthWallId.IntegerValue} с наибольшей длиной {maxLengthMm} мм\n" +
                 $"Стена {minLengthWallId.IntegerValue} с наименьшей длиной {minLengthMm} мм");
             return Result.Succeeded;
