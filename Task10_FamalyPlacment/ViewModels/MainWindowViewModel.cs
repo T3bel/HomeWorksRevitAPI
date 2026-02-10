@@ -12,7 +12,7 @@ namespace FamalyPlacment.ViewModels
     public class MainWindowViewModel : ObservableObject
     {
         private readonly IPlacementService _placementService;
-        private FurnitureType _selectedFurnitureType;
+        private PlacementType _selectedPlacementType;
         private int _count;
         private string _statusMessage;
 
@@ -20,22 +20,22 @@ namespace FamalyPlacment.ViewModels
         {
             PlaceCommand = new RelayCommand(PlaceFurniture);
 
-            FurnitureTypes = new ObservableCollection<FurnitureType>
+            PlacementTypes = new ObservableCollection<PlacementType>
             {
-                FurnitureType.Table,
-                FurnitureType.Chair,
-                FurnitureType.Cabinet
+                PlacementType.Linear,
+                PlacementType.Oldfag,
+                PlacementType.Square
             };
 
             _placementService = placementService;
         }
 
-        public ObservableCollection<FurnitureType> FurnitureTypes { get; }
+        public ObservableCollection<PlacementType> PlacementTypes { get; }
 
-        public FurnitureType SelectedFurnitureType
+        public PlacementType SelectedPlacementType
         {
-            get => _selectedFurnitureType;
-            set => SetProperty(ref _selectedFurnitureType, value);
+            get => _selectedPlacementType;
+            set => SetProperty(ref _selectedPlacementType, value);
         }
 
         public int Count
@@ -54,16 +54,16 @@ namespace FamalyPlacment.ViewModels
 
         private void PlaceFurniture()
         {
-            CSharpFunctionalExtensions.Result result = _placementService.Place(SelectedFurnitureType, Count);
+            CSharpFunctionalExtensions.Result result = _placementService.Place(SelectedPlacementType, Count);
             if (result.IsSuccess)
             {
-                StatusMessage = $"Размещено {Count} экземпляров мебели";
-                TaskDialog.Show("Размещение мебели", StatusMessage);
+                StatusMessage = $"Размещено {Count} экземпляров деревьев";
+                TaskDialog.Show("Размещение деревьев", StatusMessage);
             }
             else
             {
                 StatusMessage = $"Ошибка {result.Error}";
-                TaskDialog.Show("Размещение мебели", result.Error);
+                TaskDialog.Show("Размещение деревьев", result.Error);
             }
         }
     }

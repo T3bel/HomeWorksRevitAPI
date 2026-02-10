@@ -1,18 +1,41 @@
 ﻿namespace FamalyPlacment.Models
 {
-    public enum FurnitureType
+    //public enum FurnitureType
+    //{
+    //    /// <summary>
+    //    /// Стол
+    //    /// </summary>
+    //    Table,
+    //    /// <summary>
+    //    /// Стул
+    //    /// </summary>
+    //    Chair,
+    //    /// <summary>
+    //    /// Шкаф
+    //    /// </summary>
+    //    Cabinet,
+    //    /// <summary>
+    //    /// Дерево
+    //    /// </summary>
+    //    Tree
+    //}
+    public enum PlacementType
     {
         /// <summary>
-        /// Стол
+        /// Линейное размещение
         /// </summary>
-        Table,
+        Linear,
         /// <summary>
-        /// Стул
+        /// Олдфажное размещение
         /// </summary>
-        Chair,
+        Oldfag,
         /// <summary>
-        /// Шкаф
+        /// Квадратное
         /// </summary>
-        Cabinet
+        Square
+
+
+
     }
+
 }

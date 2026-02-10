@@ -19,6 +19,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Task7", "Task7\Task7.csproj
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Task9_CreateSection", "..\..\..\Downloads\Telegram Desktop\CreateSection-master\CreateSection-master\CreateSection\Task9_CreateSection.csproj", "{B8B3363A-16EB-076B-A32F-C825F41F737D}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Task10_FamalyPlacment", "Task10_FamalyPlacment\Task10_FamalyPlacment.csproj", "{B1800AC8-11FF-7B9B-492D-DCA6B6207FEC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -57,6 +59,10 @@ Global
 		{B8B3363A-16EB-076B-A32F-C825F41F737D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B8B3363A-16EB-076B-A32F-C825F41F737D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B8B3363A-16EB-076B-A32F-C825F41F737D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B1800AC8-11FF-7B9B-492D-DCA6B6207FEC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B1800AC8-11FF-7B9B-492D-DCA6B6207FEC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B1800AC8-11FF-7B9B-492D-DCA6B6207FEC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B1800AC8-11FF-7B9B-492D-DCA6B6207FEC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

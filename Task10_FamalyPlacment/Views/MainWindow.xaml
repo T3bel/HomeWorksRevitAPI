@@ -33,17 +33,17 @@
                 Grid.Column="0"
                 Margin="0,0,10,0"
                 VerticalAlignment="Center"
-                Content="Тип мебели:" />
+                Content="Тип размещения:" />
             <ComboBox
                 Grid.Column="1"
-                ItemsSource="{Binding FurnitureTypes}"
-                SelectedItem="{Binding SelectedFurnitureType}">
+                ItemsSource="{Binding PlacementTypes}"
+                SelectedItem="{Binding SelectedPlacementType}">
                 <ComboBox.Resources>
-                    <viewModels:FurnitureTypeConverter x:Key="FurnitureTypeConverter" />
+                    <viewModels:PlacementTypeConverter x:Key="PlacementTypeConverter" />
                 </ComboBox.Resources>
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
-                        <TextBlock Text="{Binding Converter={StaticResource FurnitureTypeConverter}}" />
+                        <TextBlock Text="{Binding Converter={StaticResource PlacementTypeConverter}}" />
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
@@ -59,7 +59,8 @@
                 Grid.Column="0"
                 Margin="0,0,10,0"
                 VerticalAlignment="Center"
-                Content="Количество:" />
+                Content="Количество:         " />
+            <!--Костыль родненький) Устал чет-->
             <TextBox
                 Grid.Column="1"
                 Padding="5,2"

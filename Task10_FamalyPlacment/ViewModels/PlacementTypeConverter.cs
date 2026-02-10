@@ -5,20 +5,20 @@ using System.Windows.Data;
 
 namespace FamalyPlacment.ViewModels
 {
-    internal class FurnitureTypeConverter : IValueConverter
+    internal class PlacementTypeConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            if (value is FurnitureType type)
+            if (value is PlacementType type)
             {
                 switch (type)
                 {
-                    case FurnitureType.Table:
-                        return "Стол";
-                    case FurnitureType.Chair:
-                        return "Стул";
-                    case FurnitureType.Cabinet:
-                        return "Шкаф";
+                    case PlacementType.Linear:
+                        return "Линейный";
+                    case PlacementType.Oldfag:
+                        return "Трифорс";
+                    case PlacementType.Square:
+                        return "Квадратный";
                     default:
                         return value != null ? value.ToString() : string.Empty;
                 }
@@ -33,14 +33,14 @@ namespace FamalyPlacment.ViewModels
             {
                 switch (str)
                 {
-                    case "Стол":
-                        return FurnitureType.Table;
-                    case "Стул":
-                        return FurnitureType.Chair;
-                    case "Шкаф":
-                        return FurnitureType.Cabinet;
+                    case "Линейный":
+                        return PlacementType.Linear;
+                    case "Трифорс":
+                        return PlacementType.Oldfag;
+                    case "Квадратный":
+                        return PlacementType.Square;
                     default:
-                        throw new ArgumentException(string.Format("Неизвестный тип мебели: {0}", str));
+                        throw new ArgumentException(string.Format("Неизвестный формат размещения: {0}", str));
                 }
             }
 

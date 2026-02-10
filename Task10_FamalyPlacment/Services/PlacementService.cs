@@ -17,59 +17,104 @@ namespace FamalyPlacment.Services
             _document = document;
         }
 
-        public Result Place(FurnitureType furnitureType, int count)
+        public Result Place(PlacementType placementType, int count)
         {
-            return Validate(count)
-                .Bind(() => FindFamily(furnitureType))
-                .Bind(s => PlaceInstances(s, count));
+            //не нашел в инете норм семейства дерева, поэтому сделал для обобщенной модели
+            return Validate(count, placementType)
+                .Bind(() => FindGenericModelFamily())
+                .Bind(s => PlaceInstances(s, placementType, count));
         }
 
-        private Result Validate(int count)
+        private Result Validate(int count, PlacementType placementType)
         {
-            if (count < 0)
+            if (count <= 0)
                 return Result.Failure("Количество должно быть больше 0");
+
+            if (placementType == PlacementType.Linear && count < 2)
+                return Result.Failure("Для линии нужно минимум 2 дерева");
+
+            if (placementType == PlacementType.Oldfag && count < 3)
+                return Result.Failure("Для трифорса нужно минимум 3 дерева");
+
+            if (placementType == PlacementType.Square && count < 4)
+                return Result.Failure("Для квадрата нужно минимум 4 дерева");
+
+
+
             return Result.Success();
         }
 
-        private Result<FamilySymbol> FindFamily(FurnitureType furnitureType)
+        /// <summary>
+        /// Поиск дерева, но у меня нет нужного семейства
+        /// </summary>
+        /// <returns></returns>
+        private Result<FamilySymbol> FindTreeFamily()
         {
-            string furnutureName = string.Empty;
-            switch (furnitureType)
-            {
-                case FurnitureType.Table:
-                    furnutureName = "Стол";
-                    break;
-                case FurnitureType.Chair:
-                    furnutureName = "Стул";
-                    break;
-                case FurnitureType.Cabinet:
-                    furnutureName = "Шкаф";
-                    break;
-            }
-
+            
             FamilySymbol familySymbol = new FilteredElementCollector(_document)
-                .OfCategory(BuiltInCategory.OST_Furniture)
+                .OfCategory(BuiltInCategory.OST_Planting)
                 .OfClass(typeof(FamilySymbol))
                 .OfType<FamilySymbol>()
-                .Where(x => x.FamilyName.Contains(furnutureName))
                 .FirstOrDefault();
 
             if (familySymbol == null)
-                return Result.Failure<FamilySymbol>("Не найден типоразмер для размещения");
+                return Result.Failure<FamilySymbol>("Не найдено семейство дерева для размещения");
 
-            return familySymbol;
+            return Result.Success(familySymbol);
         }
 
-        private Result PlaceInstances(FamilySymbol familySymbol, int count)
+        /// <summary>
+        /// Обобщенная модель
+        /// </summary>
+        /// <returns></returns>
+        private Result<FamilySymbol> FindGenericModelFamily()
+        {
+            FamilySymbol familySymbol = new FilteredElementCollector(_document)
+                .OfCategory(BuiltInCategory.OST_GenericModel)
+                .OfClass(typeof(FamilySymbol))
+                .OfType<FamilySymbol>()
+                .FirstOrDefault();
+
+            if (familySymbol == null)
+                return Result.Failure<FamilySymbol>("Не найдено семейство обобщенной модели");
+
+            if (!familySymbol.IsActive)
+            {
+                using (Transaction tx = new Transaction(_document, "Activate Family Symbol"))
+                {
+                    tx.Start();
+                    familySymbol.Activate();
+                    tx.Commit();
+                }
+            }
+
+            return Result.Success(familySymbol);
+        }
+
+
+        private Result PlaceInstances(FamilySymbol familySymbol, PlacementType placementType, int count)
         {
             try
             {
                 double step = UnitUtils.ConvertToInternalUnits(2, DisplayUnitType.DUT_METERS);
-                var points = new List<XYZ>();
-                for (int i = 0; i < count; i++)
+                List<XYZ> points = new List<XYZ>();
+                switch (placementType)
                 {
-                    points.Add(new XYZ(i * step, 0, 0));
+                    case PlacementType.Linear:
+                        points = GenerateLinear(count, step);
+                        break;
+                    case PlacementType.Oldfag:
+                        points = GenerateTriangle(count, step);
+                        break;
+                    case PlacementType.Square:
+                        points = GenerateSquare(count, step);
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException();
+
+
                 }
+
 
                 var level = new FilteredElementCollector(_document)
                     .OfClass(typeof(Level))
@@ -80,14 +125,12 @@ namespace FamalyPlacment.Services
                 if (level == null)
                     return Result.Failure("Не удалось определить уровень для размещения");
 
-                using (Transaction transaction = new Transaction(_document, "Размещение мебели"))
+                using (Transaction transaction = new Transaction(_document, "Размещение деревьев"))
                 {
                     transaction.Start();
 
                     if (!familySymbol.IsActive)
-                    {
                         familySymbol.Activate();
-                    }
 
                     foreach (var point in points)
                     {
@@ -97,14 +140,72 @@ namespace FamalyPlacment.Services
                             level,
                             Autodesk.Revit.DB.Structure.StructuralType.NonStructural);
                     }
+
                     transaction.Commit();
                 }
+
                 return Result.Success();
             }
             catch (Exception ex)
             {
                 return Result.Failure(ex.Message);
             }
+        }
+
+      
+
+        private List<XYZ> GenerateLinear(int count, double step)
+        {
+            var points = new List<XYZ>();
+
+            for (int i = 0; i < count; i++)
+                points.Add(new XYZ(i * step, 0, 0));
+
+            return points;
+        }
+
+        private List<XYZ> GenerateTriangle(int count, double step)
+        {
+            var points = new List<XYZ>();
+
+            int placed = 0;
+            int row = 1;
+
+            
+            while (placed < count)
+            {
+                double yOffset = -(row - 1) * step;
+
+                for (int i = 0; i < row && placed < count; i++)
+                {
+                    double xOffset = (i - (row - 1) / 2.0) * step;
+                    points.Add(new XYZ(xOffset, yOffset, 0));
+                    placed++;
+                }
+
+                row++;
+            }
+
+            return points;
+        }
+
+        private List<XYZ> GenerateSquare(int count, double step)
+        {
+            var points = new List<XYZ>();
+
+            int gridSize = (int)Math.Ceiling(Math.Sqrt(count));
+            int placed = 0;
+
+            for (int x = 0; x < gridSize && placed < count; x++)
+            {
+                for (int y = 0; y < gridSize && placed < count; y++)
+                {
+                    points.Add(new XYZ(x * step, y * step, 0));
+                    placed++;
+                }
+            }
+
+            return points;
         }
     }
 }

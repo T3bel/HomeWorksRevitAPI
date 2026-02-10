@@ -5,6 +5,6 @@ namespace FamalyPlacment.Abstractions
 {
     public interface IPlacementService
     {
-        Result Place(FurnitureType selectedFurnitureType, int count);
+        Result Place(PlacementType selectedPlacementType, int count);
     }
 }
