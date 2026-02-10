@@ -1,0 +1,66 @@
+﻿<Window x:Class="Task8_WallAnalyzer.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Task8_WallAnalyzer.Views"
+        xmlns:utils="clr-namespace:Task8_WallAnalyzer.Utils"
+       
+        mc:Ignorable="d"
+        Title="MainWindow" Height="420" Width="420">
+    <Window.Resources>
+        <utils:BooleanToStatusConverter x:Key="BooleanToStatusConverter"/>
+    </Window.Resources>
+    <StackPanel Margin="10">
+
+        <TextBlock Text="Анализ геометрии стены"
+                   FontSize="18"
+                   FontWeight="Bold"
+                   HorizontalAlignment="Center"
+                   Margin="0 0 0 10"/>
+
+        <Button Content="Выбрать стену"
+                Command="{Binding PickWallCommand}"
+                Width="150"
+                HorizontalAlignment="Center"
+                Margin="0 0 0 15"/>
+
+        <GroupBox Header="Информация о стене">
+            <StackPanel>
+                <TextBlock Text="{Binding Wall.WallName, StringFormat=Имя: {0}}"/>
+                <TextBlock Text="{Binding Wall.WallType, StringFormat=Тип: {0}}"/>
+            </StackPanel>
+        </GroupBox>
+
+        <GroupBox Header="Геометрические параметры" Margin="0 10 0 0">
+            <StackPanel>
+                <TextBlock Text="{Binding Wall.Length, StringFormat=Длина: {0:F0} мм}"/>
+                <TextBlock Text="{Binding Wall.Height, StringFormat=Высота: {0:F0} мм}"/>
+                <TextBlock Text="{Binding Wall.Thickness, StringFormat=Толщина: {0:F0} мм}"/>
+                <TextBlock Text="{Binding Wall.Volume, StringFormat=Объем: {0:F2} м³}"/>
+                <TextBlock Text="{Binding Wall.Area, StringFormat=Площадь: {0:F2} м²}"/>
+            </StackPanel>
+        </GroupBox>
+
+        <Border Margin="0 10 0 0"
+                Padding="8"
+                CornerRadius="4">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="LightGreen"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Wall.IsThicknessOk}" Value="False">
+                            <Setter Property="Background" Value="Tomato"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+
+            <TextBlock HorizontalAlignment="Center"
+                       FontWeight="Bold"
+                       Text="{Binding Wall.IsThicknessOk,
+                       Converter={StaticResource BooleanToStatusConverter}}"/>
+        </Border>
+
+    </StackPanel>
+</Window>
